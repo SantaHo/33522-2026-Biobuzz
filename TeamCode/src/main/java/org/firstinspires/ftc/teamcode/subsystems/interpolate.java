@@ -25,8 +25,8 @@ public class interpolate {
 
     public static double hood(double x) {
         // Known data points (must be sorted in ascending order of x)
-        double[] preX = new double[]{0, 1, 2, 3};
-        double[] preY = new double[]{0, 1, 2, 3};
+        double[] preX = new double[]{0.2, 0.3, 0.4, 0.5};
+        double[] preY = new double[]{1.5, 1, 0.5, 0};
 
         // Edge case: if x is outside the bounds, clamp to minimum or maximum
         if (x <= preX[0]) return preY[0];

@@ -189,14 +189,14 @@ public class Comp2Tele extends LinearOpMode {
 
             // ------for hood angle--------
 
-            hood.setPosition(interpolate.hood(interpolate.distanceFromTag(result)));
-            telemetry.addData("hood angle",interpolate.hood(interpolate.distanceFromTag(result)));
+            hood.setPosition(-interpolate.hood(result.getTa()));
+            telemetry.addData("hood angle",interpolate.hood(result.getTa()));
 
-            
+
             telemetry.addData("Status", "Running");
             telemetry.addData("Valid Target", hasValidTarget);
             telemetry.addData("Turret Power", power);
-            telemetry.addData("ta",result.getTx());
+            telemetry.addData("ta",result.getTa());
             telemetry.update();
         }
     }
