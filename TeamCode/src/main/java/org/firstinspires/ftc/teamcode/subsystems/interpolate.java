@@ -4,7 +4,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.qualcomm.hardware.limelightvision.LLResult;
 
 public class interpolate {
-    public double distanceFromTag(LLResult llresult) {
+    public static double distanceFromTag(LLResult llresult) {
         if (llresult != null && llresult.isValid()) {
             double ty = llresult.getTy();
 

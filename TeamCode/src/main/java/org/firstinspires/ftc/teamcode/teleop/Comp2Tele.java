@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.SerialNumber;
-
+import org.firstinspires.ftc.teamcode.subsystems.interpolate;
 @TeleOp(name = "USE THIS Comp2Tele", group = "TeleOp")
 public class Comp2Tele extends LinearOpMode {
 
@@ -186,6 +186,13 @@ public class Comp2Tele extends LinearOpMode {
             //  turret.setPower(0);
             //}
 
+
+            // ------for hood angle--------
+
+            hood.setPosition(interpolate.hood(interpolate.distanceFromTag(result)));
+            telemetry.addData("hood angle",interpolate.hood(interpolate.distanceFromTag(result)));
+
+            
             telemetry.addData("Status", "Running");
             telemetry.addData("Valid Target", hasValidTarget);
             telemetry.addData("Turret Power", power);
