@@ -22,10 +22,10 @@ public class Comp2Tele extends LinearOpMode {
     private Servo intake1,intake2;
 
     //Turret control constants
-    private static final double KP = 1.0;
-    private static final double DEADZONE = 1.0;
-    private static final double MAX_POWER = 0.3;
-    private static final double MIN_POWER = 0.08;
+    private static final double KP = 0.067;
+    private static final double DEADZONE = 2.3;
+    private static final double MAX_POWER = 0.67;
+    private static final double MIN_POWER = 0.03;
 
     //Toggle states
     private boolean lastA = false;
@@ -121,11 +121,15 @@ public class Comp2Tele extends LinearOpMode {
 
             //Index control (toggle with A button)
             if (gamepad1.a) {
-                indexOn = true;
+                index.setPower(1);
+
+            } else {
+                index.setPower(0);
             }
 
             boolean rightTriggerPressed = (gamepad1.right_trigger > 0.1);
 
+            /*
             if (indexOn) {
                 index.setPower(1.0);
             } else if (rightTriggerPressed) {
@@ -133,20 +137,27 @@ public class Comp2Tele extends LinearOpMode {
             } else {
                 index.setPower(0);
             }
+            */
 
             //Limelight target check for shooter and turret tracking
             LLResult result = limelight.getLatestResult();
             boolean hasValidTarget = (result != null && result.isValid());
 
             //Flywheel spin up if valid target OR right trigger pressed
-            if (hasValidTarget || rightTriggerPressed) {
+            //if (hasValidTarget) {
                 //flywheel.setPower(0.65);
-            } else {
-                //flywheel.setPower(0.2);
+           // } else if (gamepad1.){
+             //   flywheel.setPower(0.01);
+            //}
+
+            if (gamepad1.right_trigger_pressed){
+                flywheel.setPower(1);
+            }else{
+                flywheel.setPower(0);
             }
 
             //Turret tracking logic using Limelight tx
-            if (hasValidTarget) {
+            //if (hasValidTarget) {
                 double tx = result.getTx();
                 double error1 = tx;
                 double power = 0;
@@ -163,12 +174,24 @@ public class Comp2Tele extends LinearOpMode {
                 } else {
                     turret.setPower(0);
                 }
-            } else {
-                turret.setPower(0);
-            }
+
+                if (gamepad2.right_bumper) {
+                    turret.setPower(-1);
+                } else if (gamepad2.left_bumper) {
+                    turret.setPower(1);
+                }
+                //}
+            //}
+
+
+
+            //} else {
+              //  turret.setPower(0);
+            //}
 
             telemetry.addData("Status", "Running");
             telemetry.addData("Valid Target", hasValidTarget);
+            telemetry.addData("Turret Power", power);
             telemetry.update();
         }
     }
