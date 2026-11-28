@@ -123,6 +123,8 @@ public class Comp2Tele extends LinearOpMode {
             if (gamepad1.a) {
                 index.setPower(1);
 
+            } else if (gamepad1.y) {
+                index.setPower(-0.5);
             } else {
                 index.setPower(0);
             }
