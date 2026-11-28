@@ -19,7 +19,7 @@ public class Comp2Tele extends LinearOpMode {
     private Servo hood;
     private DcMotor turret;
     private Limelight3A limelight;
-    private Servo intake1,intake2;
+    private Servo intake1, intake2;
 
     //Turret control constants
     private static final double KP = 0.067;
@@ -83,10 +83,8 @@ public class Comp2Tele extends LinearOpMode {
 
         //double intake1angle = intake1.getPosition();
         //double intake2angle = intake2.getPosition();
-        intake1.setPosition(0);
-        intake2.setPosition(0);
-        intake1.setPosition(-90);
-        intake2.setPosition(90);
+        intake1.setPosition(90);
+        intake2.setPosition(- 90);
 
         while (opModeIsActive()) {
             //Driving (Robot-centric tank/arcade style)
@@ -132,7 +130,7 @@ public class Comp2Tele extends LinearOpMode {
             /*
             if (indexOn) {
                 index.setPower(1.0);
-            } else if (rightTriggerPressed) {
+            } else if (rightTriggerPressed) { a
                 index.setPower(1.0);
             } else {
                 index.setPower(0);
@@ -141,57 +139,57 @@ public class Comp2Tele extends LinearOpMode {
 
             //Limelight target check for shooter and turret tracking
             LLResult result = limelight.getLatestResult();
-            boolean hasValidTarget = (result != null && result.isValid());
+            boolean hasValidTarget = (result.isValid());
 
             //Flywheel spin up if valid target OR right trigger pressed
             //if (hasValidTarget) {
-                //flywheel.setPower(0.65);
-           // } else if (gamepad1.){
-             //   flywheel.setPower(0.01);
+            //flywheel.setPower(0.65);
+            // } else if (gamepad1.){
+            //   flywheel.setPower(0.01);
             //}
 
-            if (gamepad1.right_trigger_pressed){
+            if (gamepad1.right_trigger_pressed) {
                 flywheel.setPower(1);
-            }else{
+            } else {
                 flywheel.setPower(0);
             }
 
             //Turret tracking logic using Limelight tx
             //if (hasValidTarget) {
-                double tx = result.getTx();
-                double error1 = tx;
-                double power = 0;
+            double tx = result.getTx();
+            double error1 = tx;
+            double power = 0;
 
-                if (Math.abs(error1) > DEADZONE) {
-                    power = KP * error1;
-                    power = Math.max(-MAX_POWER, Math.min(MAX_POWER, power));
+            if (Math.abs(error1) > DEADZONE) {
+                power = KP * error1;
+                power = Math.max(-MAX_POWER, Math.min(MAX_POWER, power));
 
-                    if (Math.abs(power) < MIN_POWER) {
-                        power = Math.signum(power) * MIN_POWER;
-                    }
-
-                    turret.setPower(-power);
-                } else {
-                    turret.setPower(0);
+                if (Math.abs(power) < MIN_POWER) {
+                    power = Math.signum(power) * MIN_POWER;
                 }
 
-                if (gamepad2.right_bumper) {
-                    turret.setPower(-1);
-                } else if (gamepad2.left_bumper) {
-                    turret.setPower(1);
-                }
-                //}
+                turret.setPower(-power);
+            } else {
+                turret.setPower(0);
+            }
+
+            //if (gamepad2.right_bumper) {
+            //  turret.setPower(-1);
+            //} else if (gamepad2.left_bumper) {
+            //  turret.setPower(1);
+            ///}
+            //}
             //}
 
 
-
             //} else {
-              //  turret.setPower(0);
+            //  turret.setPower(0);
             //}
 
             telemetry.addData("Status", "Running");
             telemetry.addData("Valid Target", hasValidTarget);
             telemetry.addData("Turret Power", power);
+            telemetry.addData("ta",result.getTx());
             telemetry.update();
         }
     }
