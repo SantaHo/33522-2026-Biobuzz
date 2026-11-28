@@ -79,6 +79,8 @@ public class Comp2Tele extends LinearOpMode {
         telemetry.addData("Status", "Ready to start");
         telemetry.update();
 
+
+        hood.setDirection(Servo.Direction.REVERSE);
         waitForStart();
 
         //double intake1angle = intake1.getPosition();
@@ -189,7 +191,7 @@ public class Comp2Tele extends LinearOpMode {
 
             // ------for hood angle--------
 
-            hood.setPosition(-interpolate.hood(result.getTa()));
+            hood.setPosition(interpolate.hood(result.getTa()));
             telemetry.addData("hood angle",interpolate.hood(result.getTa()));
 
 
