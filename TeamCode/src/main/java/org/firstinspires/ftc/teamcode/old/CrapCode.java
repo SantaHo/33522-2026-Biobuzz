@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 
-@TeleOp(name="new main ", group="Linear Opmode")
+@TeleOp(name="crap code ", group="Linear Opmode")
 public class CrapCode extends LinearOpMode {
 
     private DcMotor frontLeft, backLeft, frontRight, backRight;
