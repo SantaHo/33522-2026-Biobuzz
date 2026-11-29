@@ -7,9 +7,9 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.SerialNumber;
 import org.firstinspires.ftc.teamcode.subsystems.interpolate;
-@TeleOp(name = "Blue Allince Comp 2", group = "TeleOp")
+
+@TeleOp(name = "BLUE Alliance Comp 2", group = "TeleOp")
 public class Comp2Tele extends LinearOpMode {
 
     //Hardware declarations
@@ -19,7 +19,7 @@ public class Comp2Tele extends LinearOpMode {
     private Servo hood;
     private DcMotor turret;
     private Limelight3A limelight;
-    private Servo intake1, intake2, flower1,flower2;
+    private Servo intake1, intake2, flower1, flower2;
 
     //Turret control constants
     private static final double KP = 0.067;
@@ -63,13 +63,15 @@ public class Comp2Tele extends LinearOpMode {
 
         intake1 = hardwareMap.get(Servo.class, "intake1");
         intake2 = hardwareMap.get(Servo.class, "intake2");
-        flower1 = hardwareMap.get(Servo.class, "flower1");
-        flower2 = hardwareMap.get(Servo.class, "flower2");
+        //flower1 = hardwareMap.get(Servo.class, "flower1");
+        //flower2 = hardwareMap.get(Servo.class, "flower2");
 
         //Map Shooter hardware
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         hood = hardwareMap.get(Servo.class, "hood");
-        flywheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+
+        //RUN_USING_ENCODER is required to use setVelocity() accurately
+        flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         //Map Turret and Limelight
         turret = hardwareMap.get(DcMotor.class, "turret");
@@ -82,28 +84,24 @@ public class Comp2Tele extends LinearOpMode {
         telemetry.addData("Status", "Ready to start");
         telemetry.update();
 
-
         hood.setDirection(Servo.Direction.REVERSE);
         waitForStart();
 
-        //double intake1angle = intake1.getPosition();
-        //double intake2angle = intake2.getPosition();
         intake1.setPosition(90);
         intake2.setPosition(-90);
-        flower1.setPosition(20);
-        flower2.setPosition(-20);
-
+        //flower1.setPosition(20);
+        //flower2.setPosition(-20);
 
         while (opModeIsActive()) {
-            //Driving (Robot-centric tank/arcade style)
             double strafe = -gamepad1.left_stick_x;
             double forward = gamepad1.left_stick_y;
             double rotate = -gamepad1.right_stick_x;
+
             if (gamepad2.dpad_down){
                 flower1.setPosition(90);
-                flower2.setPosition(- 90);
+                flower2.setPosition(-90);
             }
-            if(gamepad2.dpad_up){
+            if (gamepad2.dpad_up){
                 flower1.setPosition(0);
                 flower2.setPosition(0);
             }
@@ -136,92 +134,63 @@ public class Comp2Tele extends LinearOpMode {
                 intake.setPower(0.0);
             }
 
-            //Index control (toggle with A button)
+            //Index control
             if (gamepad2.x) {
                 index.setPower(1);
-
             } else if (gamepad2.a) {
                 index.setPower(-0.5);
             } else {
                 index.setPower(0);
             }
 
-            boolean rightTriggerPressed = (gamepad1.right_trigger > 0.1);
-
-            /*
-            if (indexOn) {
-                index.setPower(1.0);
-            } else if (rightTriggerPressed) { a
-                index.setPower(1.0);
+            double targetRPM = 0;
+            if (gamepad2.right_trigger > 0.1) {
+                targetRPM = 3000.0; //Desired shooting RPM
+            } else if (gamepad2.left_trigger > 0.1) {
+                targetRPM = -1000.0; //Reverse RPM
             } else {
-                index.setPower(0);
+                targetRPM = 0.0;
             }
-            */
 
-            //Limelight target check for shooter and turret tracking
-            LLResult result = limelight.getLatestResult();
-            boolean hasValidTarget = (result.isValid());
+            double ticksPerRev = 28.0;
+            double targetTicksPerSecond = (targetRPM * ticksPerRev) / 60.0;
 
-            //Flywheel spin up if valid target OR right trigger pressed
-            //if (hasValidTarget) {
-            //flywheel.setPower(0.65);
-            // } else if (gamepad1.){
-            //   flywheel.setPower(0.01);
-            //}
-
-            if (gamepad2.right_trigger_pressed) {
-                flywheel.setPower(0.7);
-            } else if(gamepad2.left_trigger_pressed) {
-                flywheel.setPower(-0.25);
-            }else{
-                flywheel.setPower(0);
-            }
+            flywheel.setVelocity(targetTicksPerSecond);
 
             //Turret tracking logic using Limelight tx
-            //if (hasValidTarget) {
-            double tx = result.getTx();
+            LLResult result = limelight.getLatestResult();
+            boolean hasValidTarget = (result != null && result.isValid());
+
+            double tx = result != null ? result.getTx() : 0.0;
             double error1 = tx;
             double power = 0;
+
             if (gamepad2.dpad_right) {
                 turret.setPower(-0.7);
             } else if (gamepad2.dpad_left) {
                 turret.setPower(0.7);
-
-            }else if (Math.abs(error1) > DEADZONE) {
+            } else if (Math.abs(error1) > DEADZONE) {
                 power = KP * error1;
                 power = Math.max(-MAX_POWER, Math.min(MAX_POWER, power));
 
                 if (Math.abs(power) < MIN_POWER) {
                     power = Math.signum(power) * MIN_POWER;
                 }
-                if(!gamepad2.dpad_left || gamepad2.dpad_right) {
+                if (!gamepad2.dpad_left || !gamepad2.dpad_right) {
                     turret.setPower(-power);
                 }
-            }else {
-            turret.setPower(0);
-        }
+            } else {
+                turret.setPower(0);
+            }
 
-
-
-            //}
-            //}
-
-
-            //} else {
-            //  turret.setPower(0);
-            //}
-
-
-            // ------for hood angle--------
-
-            //hood.setPosition(interpolate.hood(result.getTa()));
-            telemetry.addData("hood angle",interpolate.hood(result.getTa()));
-
-
+            //------for hood angle--------
+            double targetTa = result != null ? result.getTa() : 0.0;
+            telemetry.addData("hood angle", interpolate.hood(targetTa));
             telemetry.addData("Status", "Running");
             telemetry.addData("Valid Target", hasValidTarget);
+            telemetry.addData("Flywheel Velocity (Ticks/Sec)", flywheel.getVelocity());
             telemetry.addData("Turret Power", power);
-            telemetry.addData("ta",result.getTa());
+            telemetry.addData("ta", targetTa);
             telemetry.update();
         }
     }
