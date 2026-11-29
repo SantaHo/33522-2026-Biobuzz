@@ -18,7 +18,7 @@ public class MikeytestAuto extends LinearOpMode {
         Autom robot = new Autom(hardwareMap, this);
         waitForStart();
         //robot.shoot(1,5000);
-        robot.drive_forward(1,100);
+        robot.drive_forward(1,135);
         //robot.stopMotors();
     }
 

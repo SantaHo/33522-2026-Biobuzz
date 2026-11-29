@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
-import org.firstinspires.ftc.teamcode.subsystems.interpolate;
+//import org.firstinspires.ftc.teamcode.subsystems.interpolate;
 
 @TeleOp(name = "BLUE Alliance Comp 2", group = "TeleOp")
 public class Comp2Tele extends LinearOpMode {
@@ -30,7 +30,9 @@ public class Comp2Tele extends LinearOpMode {
     //Toggle states
     private boolean lastA = false;
     private boolean indexOn = false;
-    private boolean IntakeOn = false;
+    private boolean IntakeOn = true;
+
+    double targetRPM = 0;
 
     @Override
     public void runOpMode() {
@@ -97,14 +99,14 @@ public class Comp2Tele extends LinearOpMode {
             double forward = gamepad1.left_stick_y;
             double rotate = -gamepad1.right_stick_x;
 
-            if (gamepad2.dpad_down){
-                flower1.setPosition(90);
-                flower2.setPosition(-90);
-            }
-            if (gamepad2.dpad_up){
-                flower1.setPosition(0);
-                flower2.setPosition(0);
-            }
+            //if (gamepad2.dpad_down){
+                //flower1.setPosition(90);
+                //flower2.setPosition(-90);
+            //}
+            //if (gamepad2.dpad_up){
+                //flower1.setPosition(0);
+                //flower2.setPosition(0);
+            //}
 
             double fl, bl, fr, br;
             fl = -forward - strafe - rotate;
@@ -143,13 +145,15 @@ public class Comp2Tele extends LinearOpMode {
                 index.setPower(0);
             }
 
-            double targetRPM = 0;
+            targetRPM = 0;
             if (gamepad2.right_trigger > 0.1) {
-                targetRPM = 3000.0; //Desired shooting RPM
-            } else if (gamepad2.left_trigger > 0.1) {
-                targetRPM = -1000.0; //Reverse RPM
+                targetRPM = 3450; //Desired shooting RPM far
+            }else if(gamepad2.right_bumper){
+                targetRPM = 3055; // close corner
+            }else if (gamepad2.left_trigger > 0.1) {
+                targetRPM = -900; //Reverse RPM
             } else {
-                targetRPM = 0.0;
+                targetRPM = 3025; //idle/front
             }
 
             double ticksPerRev = 28.0;
@@ -166,9 +170,9 @@ public class Comp2Tele extends LinearOpMode {
             double power = 0;
 
             if (gamepad2.dpad_right) {
-                turret.setPower(-0.7);
+                turret.setPower(-0.5);
             } else if (gamepad2.dpad_left) {
-                turret.setPower(0.7);
+                turret.setPower(0.5);
             } else if (Math.abs(error1) > DEADZONE) {
                 power = KP * error1;
                 power = Math.max(-MAX_POWER, Math.min(MAX_POWER, power));
@@ -185,7 +189,7 @@ public class Comp2Tele extends LinearOpMode {
 
             //------for hood angle--------
             double targetTa = result != null ? result.getTa() : 0.0;
-            telemetry.addData("hood angle", interpolate.hood(targetTa));
+            //telemetry.addData("hood angle", interpolate.hood(targetTa));
             telemetry.addData("Status", "Running");
             telemetry.addData("Valid Target", hasValidTarget);
             telemetry.addData("Flywheel Velocity (Ticks/Sec)", flywheel.getVelocity());

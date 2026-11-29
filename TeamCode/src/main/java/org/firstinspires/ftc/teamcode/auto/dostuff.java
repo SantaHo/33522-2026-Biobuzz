@@ -18,7 +18,7 @@ public class dostuff extends LinearOpMode {
         Autom robot = new Autom(hardwareMap, this);
         waitForStart();
         robot.shoot(1,100);
-        robot.drive_forward(1,100);
+        robot.drive_forward(-1,100);
         robot.strafe_left(1,300);
         robot.drive_forward(1,4000);
         robot.strafe_left(1,100);

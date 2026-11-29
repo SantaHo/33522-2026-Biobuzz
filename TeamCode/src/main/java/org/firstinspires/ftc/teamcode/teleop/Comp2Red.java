@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.SerialNumber;
-import org.firstinspires.ftc.teamcode.subsystems.interpolate;
+//import org.firstinspirses.ftc.teamcode.subsystems.interpolate;
 @TeleOp(name = "RED Allince Comp 2", group = "TeleOp")
 public class Comp2Red extends LinearOpMode {
 
@@ -169,8 +169,8 @@ public class Comp2Red extends LinearOpMode {
             //   flywheel.setPower(0.01);
             //}
             if (gamepad2.right_trigger_pressed) {
-                flywheel.setPower(0.7);
-            } else if(gamepad2.left_trigger_pressed) {
+                flywheel.setPower((gamepad2.right_trigger)-0.05);
+            }else if(gamepad2.left_trigger_pressed) {
                 flywheel.setPower(-0.25);
             }else{
                 flywheel.setPower(0);
@@ -210,7 +210,7 @@ public class Comp2Red extends LinearOpMode {
             // ------for hood angle--------
 
             //hood.setPosition(interpolate.hood(result.getTa()));
-            telemetry.addData("hood angle",interpolate.hood(result.getTa()));
+            //telemetry.addData("hood angle",interpolate.hood(result.getTa()));
 
 
             telemetry.addData("Status", "Running");

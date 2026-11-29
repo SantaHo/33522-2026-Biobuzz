@@ -41,8 +41,8 @@ public class Autom {
     public void drive_forward(double power, int time) {
         frontLeft.setPower(power);
         frontRight.setPower(power);
-        backLeft.setPower(power);
-        backRight.setPower(power);
+        backLeft.setPower(-power);
+        backRight.setPower(-power);
         opMode.sleep(time);
         stopMotors();
     }
