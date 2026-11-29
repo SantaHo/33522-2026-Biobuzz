@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.SerialNumber;
 import org.firstinspires.ftc.teamcode.subsystems.interpolate;
-@TeleOp(name = "USE THIS Comp2Tele", group = "TeleOp")
+@TeleOp(name = "Blue Allince Comp 2", group = "TeleOp")
 public class Comp2Tele extends LinearOpMode {
 
     //Hardware declarations
@@ -19,7 +19,7 @@ public class Comp2Tele extends LinearOpMode {
     private Servo hood;
     private DcMotor turret;
     private Limelight3A limelight;
-    private Servo intake1, intake2;
+    private Servo intake1, intake2, flower1,flower2;
 
     //Turret control constants
     private static final double KP = 0.067;
@@ -30,6 +30,7 @@ public class Comp2Tele extends LinearOpMode {
     //Toggle states
     private boolean lastA = false;
     private boolean indexOn = false;
+    private boolean IntakeOn = false;
 
     @Override
     public void runOpMode() {
@@ -62,6 +63,8 @@ public class Comp2Tele extends LinearOpMode {
 
         intake1 = hardwareMap.get(Servo.class, "intake1");
         intake2 = hardwareMap.get(Servo.class, "intake2");
+        flower1 = hardwareMap.get(Servo.class, "flower1");
+        flower2 = hardwareMap.get(Servo.class, "flower2");
 
         //Map Shooter hardware
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
@@ -86,13 +89,24 @@ public class Comp2Tele extends LinearOpMode {
         //double intake1angle = intake1.getPosition();
         //double intake2angle = intake2.getPosition();
         intake1.setPosition(90);
-        intake2.setPosition(- 90);
+        intake2.setPosition(-90);
+        flower1.setPosition(20);
+        flower2.setPosition(-20);
+
 
         while (opModeIsActive()) {
             //Driving (Robot-centric tank/arcade style)
             double strafe = -gamepad1.left_stick_x;
             double forward = gamepad1.left_stick_y;
             double rotate = -gamepad1.right_stick_x;
+            if (gamepad2.dpad_down){
+                flower1.setPosition(90);
+                flower2.setPosition(- 90);
+            }
+            if(gamepad2.dpad_up){
+                flower1.setPosition(0);
+                flower2.setPosition(0);
+            }
 
             double fl, bl, fr, br;
             fl = -forward - strafe - rotate;
@@ -111,19 +125,22 @@ public class Comp2Tele extends LinearOpMode {
             backRight.setPower(br / max);
 
             //Intake control
+            if (gamepad1.x){
+                IntakeOn = !IntakeOn;
+            }
             if (gamepad1.b) {
                 intake.setPower(-1.0); //Reverse intake
-            } else if (gamepad1.x) {
+            } else if (IntakeOn) {
                 intake.setPower(1.0); //Intake
             } else {
                 intake.setPower(0.0);
             }
 
             //Index control (toggle with A button)
-            if (gamepad1.a) {
+            if (gamepad2.x) {
                 index.setPower(1);
 
-            } else if (gamepad1.y) {
+            } else if (gamepad2.a) {
                 index.setPower(-0.5);
             } else {
                 index.setPower(0);
@@ -152,9 +169,11 @@ public class Comp2Tele extends LinearOpMode {
             //   flywheel.setPower(0.01);
             //}
 
-            if (gamepad1.right_trigger_pressed) {
-                flywheel.setPower(1);
-            } else {
+            if (gamepad2.right_trigger_pressed) {
+                flywheel.setPower(0.7);
+            } else if(gamepad2.left_trigger_pressed) {
+                flywheel.setPower(-0.25);
+            }else{
                 flywheel.setPower(0);
             }
 
@@ -163,25 +182,27 @@ public class Comp2Tele extends LinearOpMode {
             double tx = result.getTx();
             double error1 = tx;
             double power = 0;
+            if (gamepad2.dpad_right) {
+                turret.setPower(-0.7);
+            } else if (gamepad2.dpad_left) {
+                turret.setPower(0.7);
 
-            if (Math.abs(error1) > DEADZONE) {
+            }else if (Math.abs(error1) > DEADZONE) {
                 power = KP * error1;
                 power = Math.max(-MAX_POWER, Math.min(MAX_POWER, power));
 
                 if (Math.abs(power) < MIN_POWER) {
                     power = Math.signum(power) * MIN_POWER;
                 }
+                if(!gamepad2.dpad_left || gamepad2.dpad_right) {
+                    turret.setPower(-power);
+                }
+            }else {
+            turret.setPower(0);
+        }
 
-                turret.setPower(-power);
-            } else {
-                turret.setPower(0);
-            }
 
-            //if (gamepad2.right_bumper) {
-            //  turret.setPower(-1);
-            //} else if (gamepad2.left_bumper) {
-            //  turret.setPower(1);
-            ///}
+
             //}
             //}
 
@@ -193,7 +214,7 @@ public class Comp2Tele extends LinearOpMode {
 
             // ------for hood angle--------
 
-            hood.setPosition(interpolate.hood(result.getTa()));
+            //hood.setPosition(interpolate.hood(result.getTa()));
             telemetry.addData("hood angle",interpolate.hood(result.getTa()));
 
 
