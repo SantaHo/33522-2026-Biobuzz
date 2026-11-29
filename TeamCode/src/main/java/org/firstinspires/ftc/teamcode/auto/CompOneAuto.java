@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.auto;
+/*package org.firstinspires.ftc.teamcode.auto;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
@@ -91,8 +91,8 @@ public class CompOneAuto extends LinearOpMode {
             sleep(500);
 
             stopDrive();*/
-        }
-    }
+       //* }
+    /*}
 
     private void stopDrive() {
         frontLeft.setPower(0);
@@ -100,4 +100,4 @@ public class CompOneAuto extends LinearOpMode {
         backLeft.setPower(0);
         backRight.setPower(0);
     }
-}
+}*/

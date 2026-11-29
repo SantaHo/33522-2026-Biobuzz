@@ -1,4 +1,4 @@
-/*package org.firstinspires.ftc.teamcode.auto;
+package org.firstinspires.ftc.teamcode.auto;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -10,19 +10,16 @@ import org.firstinspires.ftc.teamcode.subsystems.Autom;
 // robot.strafe_right(power,time)
 // robot.strafe_left(power,time)
 
-@Autonomous(name = "Mikey subsystem Auto")
+@Autonomous(name = "Mickey Drive Forward Auto")
 public class MikeytestAuto extends LinearOpMode {
 
     @Override
     public void runOpMode(){
         Autom robot = new Autom(hardwareMap, this);
-
         waitForStart();
-
         //robot.shoot(1,5000);
-
-        robot.drive_forward(1,1000);
-
+        robot.drive_forward(1,100);
+        //robot.stopMotors();
     }
 
-}*/
+}
