@@ -8,8 +8,6 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.math.Vector2D;
 import com.pedropathing.revhub.drivetrains.MecanumConfig;
 import com.pedropathing.revhub.localizers.OTOSConfig;
-import com.pedropathing.revhub.localizers.PinpointConfig;
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
@@ -17,20 +15,20 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
     public static Follower create(HardwareMap h) {
-        // return new Follower(Drivetrain, Localizer, Foresight);
+        //return new Follower(Drivetrain, Localizer, Foresight);
         return null;
     }
     public static MecanumConfig drivetrainConfig = new MecanumConfig(
-        c -> {
-            c.frontLeftName.set("frontLeft");
-            c.frontRightName.set("frontRight");
-            c.backLeftName.set("backLeft");
-            c.backRightName.set("backRight");
-            c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-            c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
-            c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-            c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
-        }
+            c -> {
+                c.frontLeftName.set("frontLeft");
+                c.frontRightName.set("frontRight");
+                c.backLeftName.set("backLeft");
+                c.backRightName.set("backRight");
+                c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
+                c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
+                c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
+                c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
+            }
     );
     public static OTOSConfig localizerConfig = new OTOSConfig(c -> {
         c.name.set("otos");
@@ -52,8 +50,8 @@ public class Constants {
                 c.coast.set(Controller.proportionalFeedforward(0.01935099712286114));
                 c.brake.set(Controller.proportionalFeedforward(0.016448347554431968));
 
-                c.headingFeedback.set(Controller.proportional(4.479570776205415));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.11736701001439115, -0.012060119662487195));
+                c.headingFeedback.set(Controller.proportional(1.80));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.05, -0.005));
 
                 c.linearBrakeCoefficients.set(Matrix.diag(0.0933758323195176, 0.05379582043225238));
                 c.quadraticBrakeCoefficients.set(Matrix.diag(0.0012530452135003914, 0.001888363081824354));
