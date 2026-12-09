@@ -12,6 +12,10 @@ public class FieldCentricDrivetrain {
     private DcMotor frontLeft, frontRight, backLeft, backRight;
     private IMU imu;
 
+    private static final double JOYSTICK_DEADZONE = 0.08;
+    private static final double HOLD_POWER = 0.25;
+    private boolean holdingPosition = false;
+
     public FieldCentricDrivetrain(HardwareMap hardwareMap) {
         //Hardware Map
         frontLeft = hardwareMap.get(DcMotor.class, "frontLeft");
@@ -69,6 +73,49 @@ public class FieldCentricDrivetrain {
 
         // 4. Pass adjusted inputs to standard robot-centric drive method
         drive(newForward, newStrafe, rotate);
+    }
+
+    /**
+     * Field-centric drive that actively holds the robot's wheel positions when
+     * the driver releases all drive sticks.
+     */
+    public void driveFieldCentricWithHold(double forward, double strafe, double rotate) {
+        boolean hasDriveInput = Math.hypot(forward, strafe) > JOYSTICK_DEADZONE
+                || Math.abs(rotate) > JOYSTICK_DEADZONE;
+
+        if (hasDriveInput) {
+            if (holdingPosition) {
+                setDriveMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                holdingPosition = false;
+            }
+            driveFieldCentric(forward, strafe, rotate);
+        } else {
+            holdCurrentPosition();
+        }
+    }
+
+    private void holdCurrentPosition() {
+        if (!holdingPosition) {
+            frontLeft.setTargetPosition(frontLeft.getCurrentPosition());
+            backLeft.setTargetPosition(backLeft.getCurrentPosition());
+            frontRight.setTargetPosition(frontRight.getCurrentPosition());
+            backRight.setTargetPosition(backRight.getCurrentPosition());
+
+            setDriveMode(DcMotor.RunMode.RUN_TO_POSITION);
+            holdingPosition = true;
+        }
+
+        frontLeft.setPower(HOLD_POWER);
+        backLeft.setPower(HOLD_POWER);
+        frontRight.setPower(HOLD_POWER);
+        backRight.setPower(HOLD_POWER);
+    }
+
+    private void setDriveMode(DcMotor.RunMode mode) {
+        frontLeft.setMode(mode);
+        backLeft.setMode(mode);
+        frontRight.setMode(mode);
+        backRight.setMode(mode);
     }
 
     public void drive(double forward, double strafe, double rotate) {

@@ -7,13 +7,18 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.pedropathing.drivetrain.DrivePowers;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.util.SerialNumber;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 //import org.firstinspirses.ftc.teamcode.subsystems.interpolate;
 @TeleOp(name = "RED Allince Comp 2", group = "TeleOp")
 public class Comp2Red extends LinearOpMode {
 
     //Hardware declarations
-    private DcMotor frontLeft, frontRight, backLeft, backRight;
+    private Follower follower;
     private DcMotor index, intake;
     private DcMotorEx flywheel;
     private Servo hood;
@@ -35,6 +40,7 @@ public class Comp2Red extends LinearOpMode {
     @Override
     public void runOpMode() {
         //Map Drivetrain motors
+        /*
         frontLeft = hardwareMap.get(DcMotor.class, "frontLeft");
         backLeft = hardwareMap.get(DcMotor.class, "backLeft");
         frontRight = hardwareMap.get(DcMotor.class, "frontRight");
@@ -54,6 +60,10 @@ public class Comp2Red extends LinearOpMode {
         backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+         */
+        // Initialize Pedro Pathing drivetrain and OTOS localization.
+        follower = Constants.create(hardwareMap);
+        follower.setPose(Pose.zero());
 
         //Map Intake and Index motors
         intake = hardwareMap.get(DcMotor.class, "intake");
@@ -95,10 +105,17 @@ public class Comp2Red extends LinearOpMode {
 
 
         while (opModeIsActive()) {
-            //Driving (Robot-centric tank/arcade style)
-            double strafe = -gamepad1.left_stick_x;
-            double forward = gamepad1.left_stick_y;
-            double rotate = -gamepad1.right_stick_x;
+            // Pedro field-centric drive: joystick direction stays fixed to the field.
+            DrivePowers powers = ManualDrive.fieldCentric(
+                    -gamepad1.left_stick_y,
+                    -gamepad1.left_stick_x,
+                    -gamepad1.right_stick_x,
+                    follower.pose().heading()
+            );
+            ManualDrive.driveOrHold(follower, powers);
+            follower.update();
+
+            Pose robotPose = follower.pose();
             if (gamepad2.dpad_down){
                 flower1.setPosition(90);
                 flower2.setPosition(- 90);
@@ -108,7 +125,7 @@ public class Comp2Red extends LinearOpMode {
                 flower2.setPosition(0);
             }
 
-            double fl, bl, fr, br;
+           /* double fl, bl, fr, br;
             fl = -forward - strafe - rotate;
             bl = +forward - strafe + rotate;
             fr = -forward + strafe + rotate;
@@ -123,6 +140,8 @@ public class Comp2Red extends LinearOpMode {
             backLeft.setPower(bl / max);
             frontRight.setPower(fr / max);
             backRight.setPower(br / max);
+
+            */
 
             //Intake control
             if (gamepad1.x){
@@ -163,17 +182,15 @@ public class Comp2Red extends LinearOpMode {
             boolean hasValidTarget = (result.isValid());
 
             //Flywheel spin up if valid target OR right trigger pressed
-            //if (hasValidTarget) {
-            //flywheel.setPower(0.65);
-            // } else if (gamepad1.){
-            //   flywheel.setPower(0.01);
-            //}
-            if (gamepad2.right_trigger_pressed) {
+            if (hasValidTarget) {
+                flywheel.setPower(0.65);
+            }
+            else if (gamepad2.right_trigger_pressed) {
                 flywheel.setPower((gamepad2.right_trigger)-0.05);
             }else if(gamepad2.left_trigger_pressed) {
                 flywheel.setPower(-0.25);
             }else{
-                flywheel.setPower(0);
+                flywheel.setPower(0.5);
             }
             //Turret tracking logic using Limelight tx
             //if (hasValidTarget) {
@@ -214,6 +231,9 @@ public class Comp2Red extends LinearOpMode {
 
 
             telemetry.addData("Status", "Running");
+            telemetry.addData("Robot X", robotPose.x());
+            telemetry.addData("Robot Y", robotPose.y());
+            telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
             telemetry.addData("Valid Target", hasValidTarget);
             telemetry.addData("Turret Power", power);
             telemetry.addData("ta",result.getTa());
