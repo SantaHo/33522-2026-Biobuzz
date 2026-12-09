@@ -11,11 +11,11 @@ import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.util.SerialNumber;
+
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 //import org.firstinspirses.ftc.teamcode.subsystems.interpolate;
-@TeleOp(name = "RED Allince Comp 2", group = "TeleOp")
-public class Comp2Red extends LinearOpMode {
+@TeleOp(name = "RED Feild Centric", group = "TeleOp")
+public class FieldCentricRed extends LinearOpMode {
 
     //Hardware declarations
     private Follower follower;
