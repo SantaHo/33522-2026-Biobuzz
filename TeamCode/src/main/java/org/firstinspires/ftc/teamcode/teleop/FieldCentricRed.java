@@ -14,7 +14,7 @@ import com.pedropathing.math.Pose;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 //import org.firstinspirses.ftc.teamcode.subsystems.interpolate;
-@TeleOp(name = "RED Feild Centric", group = "TeleOp")
+@TeleOp(name = "RED Field Centric", group = "TeleOp")
 public class FieldCentricRed extends LinearOpMode {
 
     //Hardware declarations
