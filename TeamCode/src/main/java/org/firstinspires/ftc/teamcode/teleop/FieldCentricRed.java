@@ -190,7 +190,7 @@ public class FieldCentricRed extends LinearOpMode {
             }else if(gamepad2.left_trigger_pressed) {
                 flywheel.setPower(-0.25);
             }else{
-                flywheel.setPower(0.5);
+                flywheel.setPower(0.7);
             }
             //Turret tracking logic using Limelight tx
             //if (hasValidTarget) {

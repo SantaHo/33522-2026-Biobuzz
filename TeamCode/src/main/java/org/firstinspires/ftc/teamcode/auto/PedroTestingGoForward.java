@@ -8,21 +8,31 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.subsystems.intakeindex;
 
 import static com.pedropathing.api.Paths.line;
 
 @Autonomous(name = "PedroTest", group = "Auto")
 public class PedroTestingGoForward extends LinearOpMode {
+    private static final double FLYWHEEL_POWER = 0.65;
+    private static final double INTAKE_POWER = -1.0;
+    private static final double INDEX_POWER = 1.0;
+    private static final long FLYWHEEL_SPINUP_MS = 1700;
+    private static final long FEED_TIME_MS = 500;
+
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose startPose = poseFactory.of(56, 8, 90);
     private final Pose endPose = poseFactory.of(57, 83, 270);
-    // Back to (56, 8), facing sideways (0 degrees; change to 180 if facing the opposite way)
     private final Pose returnSidewaysPose = poseFactory.of(56, 8, 0);
 
     @Override
     public void runOpMode() {
         Follower follower = Constants.create(hardwareMap);
+        Shooter shooter = new Shooter(hardwareMap);
+        intakeindex transfer = new intakeindex(hardwareMap);
+
         follower.setPose(startPose);
         follower.update();
 
@@ -38,6 +48,8 @@ public class PedroTestingGoForward extends LinearOpMode {
         if (isStopRequested()) {
             return;
         }
+
+        shootPreload(shooter, transfer);
 
         follower.follow(forwardPath);
         followWhileBusy(follower, "Following forward path");
@@ -57,6 +69,34 @@ public class PedroTestingGoForward extends LinearOpMode {
             telemetry.addData("Heading", Math.toDegrees(robotPose.heading()));
             telemetry.update();
         }
+    }
+
+    private void shootPreload(Shooter shooter, intakeindex transfer) {
+        telemetry.addData("Status", "Spinning up shooter");
+        telemetry.update();
+
+        shooter.setFlywheelPower(FLYWHEEL_POWER);
+        sleep(FLYWHEEL_SPINUP_MS);
+
+        if (!opModeIsActive()) {
+            stopShooter(shooter, transfer);
+            return;
+        }
+
+        telemetry.addData("Status", "Feeding preload");
+        telemetry.update();
+
+        transfer.intake(INTAKE_POWER);
+        transfer.index(INDEX_POWER);
+        sleep(FEED_TIME_MS);
+
+        stopShooter(shooter, transfer);
+    }
+
+    private void stopShooter(Shooter shooter, intakeindex transfer) {
+        shooter.setFlywheelPower(0);
+        transfer.stopintake();
+        transfer.index(0);
     }
 
     private void followWhileBusy(Follower follower, String statusLabel) {
