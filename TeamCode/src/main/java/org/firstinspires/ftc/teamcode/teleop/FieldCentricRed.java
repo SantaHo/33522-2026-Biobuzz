@@ -5,7 +5,6 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
@@ -13,6 +12,7 @@ import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 //import org.firstinspirses.ftc.teamcode.subsystems.interpolate;
 @TeleOp(name = "RED Field Centric", group = "TeleOp")
 public class FieldCentricRed extends LinearOpMode {
@@ -20,7 +20,7 @@ public class FieldCentricRed extends LinearOpMode {
     //Hardware declarations
     private Follower follower;
     private DcMotor index, intake;
-    private DcMotorEx flywheel;
+    private Shooter shooter;
     private Servo hood;
     private DcMotor turret;
     private Limelight3A limelight;
@@ -31,6 +31,7 @@ public class FieldCentricRed extends LinearOpMode {
     private static final double DEADZONE = 2.3;
     private static final double MAX_POWER = 0.67;
     private static final double MIN_POWER = 0.03;
+    private static final double IDLE_FLYWHEEL_RPM = Shooter.MAX_FLYWHEEL_RPM * 0.40;
 
     //Toggle states
     private boolean lastA = false;
@@ -76,17 +77,16 @@ public class FieldCentricRed extends LinearOpMode {
         flower1 = hardwareMap.get(Servo.class, "flower1");
         flower2 = hardwareMap.get(Servo.class, "flower2");
 
-        //Map Shooter hardware
-        flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
+        // Map shooter hardware and use the red Limelight pipeline.
+        shooter = new Shooter(hardwareMap);
+        shooter.setLimelightPipeline(1);
         hood = hardwareMap.get(Servo.class, "hood");
-        flywheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
         //Map Turret and Limelight
         turret = hardwareMap.get(DcMotor.class, "turret");
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        limelight.pipelineSwitch(1);
         limelight.start();
 
         telemetry.addData("Status", "Ready to start");
@@ -179,22 +179,17 @@ public class FieldCentricRed extends LinearOpMode {
 
             //Limelight target check for shooter and turret tracking
             LLResult result = limelight.getLatestResult();
-            boolean hasValidTarget = (result.isValid());
+            boolean hasValidTarget = result != null && result.isValid();
 
-            //Flywheel spin up if valid target OR right trigger pressed
-            if (hasValidTarget) {
-                flywheel.setPower(0.65);
-            }
-            else if (gamepad2.right_trigger_pressed) {
-                flywheel.setPower((gamepad2.right_trigger)-0.05);
-            }else if(gamepad2.left_trigger_pressed) {
-                flywheel.setPower(-0.25);
-            }else{
-                flywheel.setPower(0.7);
-            }
+            // Idle at 40% RPM; use Shooter's interpolation when a target is visible.
+            double interpolatedFlywheelRPM = shooter.flywheelRPMFromLatestTarget();
+            double commandedFlywheelRPM = hasValidTarget && interpolatedFlywheelRPM >= 0.0
+                    ? interpolatedFlywheelRPM
+                    : IDLE_FLYWHEEL_RPM;
+            shooter.setFlywheelRPM(commandedFlywheelRPM);
             //Turret tracking logic using Limelight tx
             //if (hasValidTarget) {
-            double tx = result.getTx();
+            double tx = hasValidTarget ? result.getTx() : 0.0;
             double error1 = tx;
             double power = 0;
             if (gamepad2.dpad_right) {
@@ -236,7 +231,8 @@ public class FieldCentricRed extends LinearOpMode {
             telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
             telemetry.addData("Valid Target", hasValidTarget);
             telemetry.addData("Turret Power", power);
-            telemetry.addData("ta",result.getTa());
+            telemetry.addData("Flywheel RPM", commandedFlywheelRPM);
+            telemetry.addData("ta", hasValidTarget ? result.getTa() : 0.0);
             telemetry.update();
         }
     }

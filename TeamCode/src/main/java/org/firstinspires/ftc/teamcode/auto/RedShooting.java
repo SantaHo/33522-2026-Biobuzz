@@ -68,6 +68,9 @@ public class RedShooting extends LinearOpMode {
         }
 
         deployServos(intake1, intake2, flower1, flower2);
+
+        // Keep the intake running from the first shot through the pickup route and return.
+        transfer.intake(-INTAKE_POWER);
         shootPreload(shooter, transfer);
 
         followPath(follower, path1, "Path 1");
@@ -107,11 +110,11 @@ public class RedShooting extends LinearOpMode {
 
     private void shootPreload(Shooter shooter, intakeindex transfer) {
         ElapsedTime targetWaitTimer = new ElapsedTime();
-        double flywheelPower = -1.0;
+        double flywheelRPM = -1.0;
 
         while (opModeIsActive() && targetWaitTimer.milliseconds() < TARGET_WAIT_MS) {
-            flywheelPower = shooter.flywheelPowerFromLatestTarget();
-            if (flywheelPower >= 0.0) {
+            flywheelRPM = shooter.flywheelRPMFromLatestTarget();
+            if (flywheelRPM >= 0.0) {
                 break;
             }
 
@@ -121,7 +124,7 @@ public class RedShooting extends LinearOpMode {
             sleep(20);
         }
 
-        if (!opModeIsActive() || flywheelPower < 0.0) {
+        if (!opModeIsActive() || flywheelRPM < 0.0) {
             telemetry.addData("Status", "No valid target; shot skipped");
             telemetry.update();
             stopShooter(shooter, transfer);
@@ -130,10 +133,10 @@ public class RedShooting extends LinearOpMode {
 
         telemetry.addData("Status", "Spinning up flywheel");
         telemetry.addData("Pipeline", RED_LIMELIGHT_PIPELINE);
-        telemetry.addData("Flywheel power", flywheelPower);
+        telemetry.addData("Flywheel RPM", flywheelRPM);
         telemetry.update();
 
-        shooter.setFlywheelPower(flywheelPower);
+        shooter.setFlywheelRPM(flywheelRPM);
         sleep(FLYWHEEL_SPINUP_MS);
 
         if (!opModeIsActive()) {
@@ -154,8 +157,8 @@ public class RedShooting extends LinearOpMode {
     }
 
     private void stopShooter(Shooter shooter, intakeindex transfer) {
-        shooter.setFlywheelPower(0.0);
-        transfer.stopintake();
+        shooter.setFlywheelRPM(0.0);
+        // Leave the intake running; only the flywheel and indexer stop after shooting.
         transfer.index(0.0);
     }
 

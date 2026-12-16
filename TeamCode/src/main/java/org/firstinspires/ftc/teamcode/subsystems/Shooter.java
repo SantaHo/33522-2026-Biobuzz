@@ -19,9 +19,18 @@ public class Shooter {
         flywheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
     }
 
-    //Control flywheel motor power
+    public static final double TICKS_PER_REVOLUTION = 28.0;
+    public static final double MAX_FLYWHEEL_RPM = 6000;
+
+    // Legacy power control remains available for compatibility.
     public void setFlywheelPower(double power) {
         flywheel.setPower(power);
+    }
+
+    public void setFlywheelRPM(double rpm) {
+        double safeRpm = Math.max(-MAX_FLYWHEEL_RPM, Math.min(MAX_FLYWHEEL_RPM, rpm));
+        double ticksPerSecond = safeRpm * TICKS_PER_REVOLUTION / 60.0;
+        flywheel.setVelocity(ticksPerSecond);
     }
 
     public void setLimelightPipeline(int pipeline) {
@@ -29,14 +38,14 @@ public class Shooter {
         limelight.start();
     }
 
-    public double flywheelPowerFromLatestTarget() {
+    public double flywheelRPMFromLatestTarget() {
         double distance = distanceFromTag(limelight.getLatestResult());
         if (!Double.isFinite(distance) || distance < 0) {
             return -1;
         }
 
-        // The interpolation returns motor power; keep it within FTC's valid range.
-        return Math.max(0.0, Math.min(1.0, flywheel(distance)));
+        // The interpolation table returns RPM directly.
+        return flywheel(distance);
     }
 
     public double distanceFromTag(LLResult llresult) {
@@ -59,16 +68,16 @@ public class Shooter {
     }
 
     public static double flywheel(double x) {
-        // Distance breakpoints. Replace these with calibrated distances in inches.
-        double[] preX = new double[]{0.0, 1.0, 2.0, 3.0};
-        // Normalized motor power: 0.0 = stopped, 1.0 = full power.
-        double[] preY = new double[]{0.0, 0.33, 0.66, 1.0};
+        // Distance breakpoints in inches.
+        double[] preX = new double[]{20.0, 30.0, 44.0, 60.0};
+        // Calibrated flywheel targets in actual RPM.
+        double[] preY = new double[]{2500, 3000, 4000, 5000};
 
         if (x <= preX[0]) {
             return preY[0];
         }
         if (x >= preX[preX.length - 1]) {
-            return 1.0;
+            return preY[preY.length - 1];
         }
 
         for (int i = 0; i < preX.length - 1; i++) {
@@ -77,9 +86,9 @@ public class Shooter {
                 double x1 = preX[i + 1];
                 double y0 = preY[i];
                 double y1 = preY[i + 1];
-                double interpolatedPower = y0 + (x - x0) * (y1 - y0) / (x1 - x0);
+                double interpolatedRPM = y0 + (x - x0) * (y1 - y0) / (x1 - x0);
 
-                return Math.max(0.0, Math.min(1.0, interpolatedPower));
+                return Math.max(0.0, Math.min(MAX_FLYWHEEL_RPM, interpolatedRPM));
             }
         }
 
