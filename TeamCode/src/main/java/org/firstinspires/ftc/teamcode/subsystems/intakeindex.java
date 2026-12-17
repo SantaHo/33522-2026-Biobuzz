@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 public class intakeindex {
 
-    private DcMotor index;
+    private static DcMotor index;
     private DcMotor intake;
     private Servo intake1;
     private Servo intake2;
@@ -35,7 +35,7 @@ public class intakeindex {
         index.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
 
-    public void index(double power){
+    public static void index(double power){
         index.setPower(power);
 
     }
