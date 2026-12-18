@@ -1,27 +1,21 @@
-Our new junior IT technician solved a six-month server outage mystery during her first coffee break.
+My coworker took credit for two weeks of my work. It backfired pretty quickly.
 
-I was working at a regional healthcare network that managed patient portals across three states. Every single Tuesday at precisely two in the afternoon, our main authentication server would crash for twenty minutes, locking thousands of doctors and nurses out of patient records.
+I’d spent days fixing a slow feature that took almost a minute to load. After my changes, it took three seconds.
 
-We tried everything. We upgraded our firewall, replaced the server hardware, and even brought in cybersecurity specialists to check for DDoS attacks. Nothing explained the weekly crashes.
+The next day, he presented it to our team and claimed he’d figured out the solution.
 
-Then a new junior technician joined our infrastructure team.
+I stayed quiet until our CTO asked him how he’d optimized the database queries.
 
-On her second day, she asked why the server room's automated climate control was synced to the building's main breakroom circuit.
+He started talking about adding more servers.
 
-One of the senior engineers laughed and told her that was just a wiring quirk from when the facility was renovated five years ago.
+That wasn’t even close to what I’d done.
 
-The technician spent her coffee break checking the building's power logs against our server crash timestamps and spotted the issue immediately.
+The CTO pulled up the code and asked him to explain a specific change. He couldn’t.
 
-Every Tuesday afternoon, the cafeteria staff ran an industrial commercial microwave to prep meals for the evening shift. Because the microwave and the server room's backup cooling unit shared an outdated breaker, the power surge briefly tripped the cooling unit's voltage regulator.
+After the meeting, I showed the CTO my original pull request, including the dates and performance tests.
 
-The server rack's thermal safety switch detected the two-second drop in airflow and automatically shut down the system to prevent overheating.
+Turns out, my coworker had barely even looked at the code.
 
-Because the cooling unit immediately restarted on its own, no alarms ever went off by the time engineers walked down to check the room.
+After that, our team started requiring everyone to link their actual contributions during presentations.
 
-She rerouted the cooling unit to a dedicated backup generator circuit, updated the power monitoring alerts, and handed over a diagram of the fix before lunch.
-
-We tested the breaker load that afternoon.
-
-The Tuesday crashes stopped completely.
-
-She finished her training period a month early, and we promoted her to lead systems architect before the end of the year.
+He never took credit for my work again.

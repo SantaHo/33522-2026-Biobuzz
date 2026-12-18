@@ -1,6 +1,8 @@
+
 import asyncio
 import random
 import os
+import time
 from pathlib import Path
 
 import edge_tts
@@ -26,17 +28,24 @@ OUTPUT_DIR = ROOT / "output"
 
 OUTPUT_DIR.mkdir(exist_ok=True)
 
+# Primary and fallback voices
 VOICE = "en-US-AndrewNeural"
+FALLBACK_VOICE = "en-US-GuyNeural"
+
+# TTS retry settings
+TTS_MAX_RETRIES = 3
+TTS_RETRY_DELAY = 3
+
 
 # ============================================================
 # VIDEO FORMAT
 # ============================================================
 
-# 720p 9:16 vertical
 WIDTH = 720
 HEIGHT = 1280
 
 FPS = 30
+
 
 # ============================================================
 # AUDIO
@@ -44,28 +53,24 @@ FPS = 30
 
 NARRATION_VOLUME = 5.0
 
+
 # ============================================================
 # BACKGROUND
 # ============================================================
 
-# Final background changes every 10 seconds
 CLIP_LENGTH = 10
 
-# Background videos play at 2x speed
 BACKGROUND_SPEED = 2.0
 
+
 # ============================================================
-# ENCODING (CUDA & CPU)
+# ENCODING
 # ============================================================
 
-# Use NVIDIA GPU NVENC preset for CUDA acceleration 
-# Fastest x264 preset
 ENCODER_PRESET = "ultrafast"
 
-# Video codec for CPU encoding
 VIDEO_CODEC = "libx264"
 
-# Use ALL available logical CPU threads
 THREADS = os.cpu_count() or 1
 
 
@@ -130,14 +135,115 @@ class NewLineProgressLogger(ProgressBarLogger):
 
 async def generate_voice(text, output_path):
 
-    communicate = edge_tts.Communicate(
-        text=text,
-        voice=VOICE,
-        rate="+0%",
-    )
+    voices = [
+        VOICE,
+        FALLBACK_VOICE,
+    ]
 
-    await communicate.save(
-        str(output_path)
+    last_error = None
+
+    for voice in voices:
+
+        print()
+        print(
+            f"Using voice: {voice}"
+        )
+
+        for attempt in range(
+            1,
+            TTS_MAX_RETRIES + 1
+        ):
+
+            try:
+
+                print(
+                    f"TTS attempt "
+                    f"{attempt}/{TTS_MAX_RETRIES}"
+                )
+
+                # Remove incomplete previous output
+                if output_path.exists():
+
+                    output_path.unlink()
+
+                communicate = edge_tts.Communicate(
+                    text=text,
+                    voice=voice,
+                    rate="+0%",
+                )
+
+                await communicate.save(
+                    str(output_path)
+                )
+
+                # Validate output
+                if not output_path.exists():
+
+                    raise RuntimeError(
+                        "TTS output file was not created."
+                    )
+
+                file_size = output_path.stat().st_size
+
+                if file_size < 1024:
+
+                    raise RuntimeError(
+                        "TTS output file is empty "
+                        "or incomplete."
+                    )
+
+                print()
+                print(
+                    "Narration generated successfully!"
+                )
+
+                print(
+                    f"Voice: {voice}"
+                )
+
+                print(
+                    f"File size: "
+                    f"{file_size / 1024:.2f} KB"
+                )
+
+                return
+
+            except Exception as e:
+
+                last_error = e
+
+                print()
+                print(
+                    f"TTS attempt {attempt} failed:"
+                )
+
+                print(e)
+
+                if attempt < TTS_MAX_RETRIES:
+
+                    delay = (
+                        TTS_RETRY_DELAY * attempt
+                    )
+
+                    print(
+                        f"Retrying in {delay} seconds..."
+                    )
+
+                    await asyncio.sleep(delay)
+
+        print()
+        print(
+            f"Voice {voice} failed."
+        )
+
+        print(
+            "Trying fallback voice..."
+        )
+
+    raise RuntimeError(
+        "Unable to generate narration "
+        "with any available voice.\n"
+        f"Last error: {last_error}"
     )
 
 
@@ -147,7 +253,6 @@ async def generate_voice(text, output_path):
 
 def format_video(clip):
 
-    # Already exactly 720x1280
     if clip.w == WIDTH and clip.h == HEIGHT:
 
         print(
@@ -157,8 +262,6 @@ def format_video(clip):
 
         return clip
 
-    # Scale enough to completely cover
-    # the vertical frame.
     scale = max(
         WIDTH / clip.w,
         HEIGHT / clip.h,
@@ -172,7 +275,6 @@ def format_video(clip):
 
     clip = clip.resize(scale)
 
-    # Center crop
     clip = clip.crop(
         x_center=clip.w / 2,
         y_center=clip.h / 2,
@@ -210,16 +312,14 @@ def create_random_background(duration):
     source_videos = []
 
     elapsed = 0
+
     last_file = None
+
     clip_number = 1
 
     while elapsed < duration:
 
-        # ----------------------------------------------------
-        # Pick random video.
-        # Avoid same video twice in a row.
-        # ----------------------------------------------------
-
+        # Pick random video
         possible_files = [
             file
             for file in background_files
@@ -243,32 +343,22 @@ def create_random_background(duration):
             f"{selected_file.name}"
         )
 
-        # ----------------------------------------------------
         # Load source
-        # ----------------------------------------------------
-
         source = VideoFileClip(
             str(selected_file)
         )
 
-        source_videos.append(
-            source
-        )
+        source_videos.append(source)
 
         if source.duration <= 0:
 
             print(
-                "      Video has no "
-                "usable duration."
+                "      Video has no usable duration."
             )
 
             continue
 
-        # ----------------------------------------------------
-        # Because the video is 2x speed,
-        # we need twice as much source footage.
-        # ----------------------------------------------------
-
+        # Calculate required footage
         remaining = duration - elapsed
 
         final_clip_length = min(
@@ -281,13 +371,11 @@ def create_random_background(duration):
             BACKGROUND_SPEED
         )
 
-        # Don't request more footage than exists
         source_clip_length = min(
             source_clip_length,
             source.duration,
         )
 
-        # Calculate actual final duration
         actual_final_duration = (
             source_clip_length /
             BACKGROUND_SPEED
@@ -296,14 +384,10 @@ def create_random_background(duration):
         if actual_final_duration <= 0:
             continue
 
-        # ----------------------------------------------------
         # Pick random section
-        # ----------------------------------------------------
-
         max_start = max(
             0,
-            source.duration -
-            source_clip_length,
+            source.duration - source_clip_length,
         )
 
         start_time = random.uniform(
@@ -327,34 +411,21 @@ def create_random_background(duration):
             f"{BACKGROUND_SPEED}x"
         )
 
-        # ----------------------------------------------------
         # Create subclip
-        # ----------------------------------------------------
-
         clip = source.subclip(
             start_time,
             end_time,
         )
 
-        # ----------------------------------------------------
-        # Speed up background
-        # ----------------------------------------------------
-
+        # Speed up
         clip = clip.speedx(
             BACKGROUND_SPEED
         )
 
-        # ----------------------------------------------------
-        # Resize/crop
-        # ----------------------------------------------------
+        # Resize and crop
+        clip = format_video(clip)
 
-        clip = format_video(
-            clip
-        )
-
-        clips.append(
-            clip
-        )
+        clips.append(clip)
 
         elapsed += actual_final_duration
 
@@ -371,10 +442,7 @@ def create_random_background(duration):
 
         clip_number += 1
 
-    # --------------------------------------------------------
     # Combine clips
-    # --------------------------------------------------------
-
     print()
     print(
         "Combining background clips..."
@@ -385,7 +453,7 @@ def create_random_background(duration):
         method="chain",
     )
 
-    # Make exactly narration length
+    # Match narration duration
     background = background.subclip(
         0,
         duration,
@@ -407,12 +475,15 @@ def create_video():
     print(
         "===================================="
     )
+
     print(
         "       BioBuzz Video Generator"
     )
+
     print(
         "===================================="
     )
+
     print()
 
     # ========================================================
@@ -546,7 +617,9 @@ def create_video():
     # ========================================================
 
     background = None
+
     source_videos = []
+
     final = None
 
     try:
@@ -557,8 +630,7 @@ def create_video():
 
         print()
         print(
-            "[3/6] Creating random "
-            "background..."
+            "[3/6] Creating random background..."
         )
 
         (
@@ -598,7 +670,7 @@ def create_video():
 
         print()
         print(
-            "[5/6] Rendering video with CUDA (NVENC)..."
+            "[5/6] Rendering video..."
         )
 
         print()
@@ -635,14 +707,7 @@ def create_video():
         )
 
         print(
-            f"Encoding preset: "
-            f"{ENCODER_PRESET}"
-        )
-
-        print()
-
-        print(
-            "Rendering progress:"
+            f"Encoding preset: {ENCODER_PRESET}"
         )
 
         print()
@@ -716,26 +781,26 @@ def create_video():
 
             try:
                 final.close()
-            except:
+            except Exception:
                 pass
 
         if background is not None:
 
             try:
                 background.close()
-            except:
+            except Exception:
                 pass
 
         for source in source_videos:
 
             try:
                 source.close()
-            except:
+            except Exception:
                 pass
 
         try:
             audio.close()
-        except:
+        except Exception:
             pass
 
         print(

@@ -81,3 +81,6 @@ lint/tmp/
 # lint/reports/
 /video_creation/backgrounds/videos.gitignore
 /video_creation/output/temp_backgrounds.gitignore
+/video_creation/output
+video_creation/output/reddit_story.mp4
+/video_creation/output
