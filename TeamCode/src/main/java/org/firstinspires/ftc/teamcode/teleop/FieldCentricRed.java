@@ -204,7 +204,7 @@ public class FieldCentricRed extends LinearOpMode {
                 if (Math.abs(power) < MIN_POWER) {
                     power = Math.signum(power) * MIN_POWER;
                 }
-                if(!gamepad2.dpad_left || gamepad2.dpad_right) {
+                if(!(gamepad2.dpad_left || gamepad2.dpad_right)) {
                     turret.setPower(-power);
                 }
             }else {

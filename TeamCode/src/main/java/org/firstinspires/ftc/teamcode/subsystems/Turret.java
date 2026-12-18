@@ -13,7 +13,7 @@ public class Turret {
 
     //Hardware
     public Turret(HardwareMap hardwareMap) {
-        turret = hardwareMap.get(DcMotor.class, "motor"); // Make sure this matches your Robot Configuration name
+        turret = hardwareMap.get(DcMotor.class, "turret"); // Make sure this matches your Robot Configuration name
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
         limelight.pipelineSwitch(0);

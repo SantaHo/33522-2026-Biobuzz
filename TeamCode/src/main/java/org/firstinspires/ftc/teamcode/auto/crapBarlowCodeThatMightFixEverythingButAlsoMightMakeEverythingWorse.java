@@ -75,12 +75,11 @@ public class crapBarlowCodeThatMightFixEverythingButAlsoMightMakeEverythingWorse
         // Keep the intake running from the first shot through the pickup route and return.
         transfer.intake(-INTAKE_POWER);
         shootPreload(shooter, transfer);
-
+        shoot(shooter);
         followPath(follower, path1, "Path 1");
-        shoot(shooter);
         followPath(follower, path2, "Path 2");
-        followPath(follower, path3, "Path 3");
         shoot(shooter);
+        followPath(follower, path3, "Path 3");
         followPath(follower, path4, "Path 4");
         followPath(follower, path5, "Path 5");
         followPath(follower, returnPath, "Returning to start");
